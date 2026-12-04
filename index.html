@@ -1,0 +1,3299 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#1e40af" />
+  <meta name="description" content="Smart Writing Studio - Write, Design, Save & Print Offline A4 Document Editor" />
+  <title>Smart Writing Studio — Write, Design, Save & Print</title>
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f8fafc;
+      --bg-hover: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #94a3b8;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --accent: #0d9488;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.10);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16);
+      --radius: 10px;
+      --sidebar-w: 250px;
+      --font-ui: 'Hind Siliguri', 'Noto Sans Bengali', 'Kalpurush', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-surface: #1e293b;
+      --bg-surface-2: #0f172a;
+      --bg-hover: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-light: #64748b;
+      --border: #334155;
+      --border-light: #1e293b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --accent: #14b8a6;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.18);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.18);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.6);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: var(--font-ui);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: none;
+      border-radius: 8px;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 9px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      border-color: var(--border);
+      color: var(--text-main);
+      padding: 8px 14px;
+    }
+    .btn-secondary:hover { background: var(--bg-hover); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      padding: 8px 14px;
+    }
+    .btn-danger:hover { filter: brightness(0.92); }
+
+    .btn-ghost {
+      color: var(--text-muted);
+      padding: 7px 10px;
+    }
+    .btn-ghost:hover { background: var(--bg-hover); color: var(--text-main); }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.85rem; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; }
+
+    input[type="text"], input[type="email"], input[type="number"], select, textarea {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    /* App Shell Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    .main-layout {
+      display: flex;
+      flex: 1;
+    }
+
+    /* Desktop Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      padding: 18px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 16px;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1d4ed8, #0d9488);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.3);
+    }
+    .brand-text h1 { font-size: 1.02rem; font-weight: 700; line-height: 1.2; }
+    .brand-text p { font-size: 0.72rem; color: var(--text-muted); }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      justify-content: flex-start;
+      padding: 10px 12px;
+      border-radius: 9px;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      width: 100%;
+    }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text-main); }
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .nav-badge {
+      margin-left: auto;
+      background: var(--bg-app);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+    .nav-item.active .nav-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .sidebar-profile {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 10px 8px;
+      border-radius: 9px;
+    }
+    .sidebar-profile:hover { background: var(--bg-hover); }
+    .avatar-sm {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Content Area */
+    .content-wrapper {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .view-container {
+      flex: 1;
+      padding: 24px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view-section { display: none; animation: fadeIn 0.2s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Mobile Header & Bottom Nav */
+    .mobile-topbar {
+      display: none;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 35;
+    }
+
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-light);
+      z-index: 45;
+      padding: 6px 4px;
+      justify-content: space-around;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .mob-nav-btn {
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding: 5px 8px;
+      border-radius: 8px;
+    }
+    .mob-nav-btn.active { color: var(--primary); font-weight: 600; background: var(--primary-soft); }
+
+    /* Emergency Notice Banner */
+    .notice-banner-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .notice-banner {
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-left: 5px solid;
+      box-shadow: var(--shadow-sm);
+    }
+    .notice-red { background: #fef2f2; border-color: #dc2626; color: #7f1d1d; }
+    .notice-amber { background: #fffbeb; border-color: #d97706; color: #78350f; }
+    .notice-blue { background: #eff6ff; border-color: #2563eb; color: #1e3a8a; }
+    .notice-green { background: #ecfdf5; border-color: #059669; color: #064e3b; }
+    [data-theme="dark"] .notice-red { background: rgba(220,38,38,0.18); color: #fca5a5; }
+    [data-theme="dark"] .notice-amber { background: rgba(217,119,6,0.18); color: #fcd34d; }
+    [data-theme="dark"] .notice-blue { background: rgba(37,99,235,0.18); color: #93c5fd; }
+    [data-theme="dark"] .notice-green { background: rgba(5,150,105,0.18); color: #6ee7b7; }
+
+    /* Dashboard Cards */
+    .welcome-hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #0f766e 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-md);
+    }
+    .welcome-hero h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+    .welcome-hero p { opacity: 0.9; font-size: 0.95rem; }
+    .clock-box {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      padding: 12px 18px;
+      border-radius: 10px;
+      text-align: right;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .clock-time { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .clock-date { font-size: 0.85rem; opacity: 0.9; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-val { font-size: 1.45rem; font-weight: 700; line-height: 1.1; }
+    .stat-lbl { font-size: 0.85rem; color: var(--text-muted); }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-header h3 { font-size: 1.18rem; font-weight: 700; }
+
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .doc-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s, box-shadow 0.16s;
+    }
+    .doc-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--primary); }
+    .doc-card-preview {
+      height: 92px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      padding: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .doc-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+    .badge-saved { background: var(--success-soft); color: var(--success); }
+    .badge-draft { background: var(--warning-soft); color: var(--warning); }
+
+    /* ================= EDITOR VIEW ================= */
+    #view-editor.active {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 48px);
+      padding: 0;
+      max-width: 100%;
+    }
+    .editor-top-bar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 25;
+    }
+    .doc-title-input {
+      font-weight: 700;
+      font-size: 1.05rem;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 4px 8px;
+      min-width: 180px;
+      max-width: 320px;
+    }
+    .doc-title-input:hover, .doc-title-input:focus {
+      border-color: var(--border);
+      background: var(--bg-surface-2);
+    }
+
+    .editor-toolbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      z-index: 24;
+    }
+    .tb-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding-right: 8px;
+      margin-right: 4px;
+      border-right: 1px solid var(--border-light);
+    }
+    .tb-group:last-child { border-right: none; }
+    .tb-btn {
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      min-width: 32px;
+      height: 32px;
+    }
+    .tb-btn:hover { background: var(--bg-hover); }
+    .tb-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+    .tb-select {
+      padding: 4px 8px !important;
+      height: 32px;
+      font-size: 0.84rem !important;
+    }
+    .color-picker-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .color-picker-wrap input[type="color"] {
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .mode-switcher {
+      background: var(--bg-app);
+      padding: 3px;
+      border-radius: 8px;
+      display: inline-flex;
+      gap: 2px;
+    }
+    .mode-btn {
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      border-radius: 6px;
+      color: var(--text-muted);
+    }
+    .mode-btn.active {
+      background: var(--bg-surface);
+      color: var(--primary);
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Find & Replace Bar */
+    .find-bar {
+      display: none;
+      background: var(--bg-surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .find-bar.open { display: flex; }
+
+    /* A4 Workspace */
+    .a4-workspace {
+      flex: 1;
+      overflow: auto;
+      background: #cbd5e1;
+      padding: 28px 16px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      position: relative;
+    }
+    [data-theme="dark"] .a4-workspace { background: #090d16; }
+
+    .a4-scale-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      transform-origin: top center;
+    }
+
+    .a4-page {
+      width: 794px;  /* 210mm at 96dpi */
+      min-height: 1123px; /* 297mm at 96dpi */
+      height: 1123px;
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: width 0.2s, height 0.2s;
+    }
+    .a4-page.landscape {
+      width: 1123px;
+      min-height: 794px;
+      height: 794px;
+    }
+
+    .page-header-zone, .page-footer-zone {
+      padding: 10px 48px;
+      font-size: 0.82rem;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed transparent;
+      min-height: 36px;
+      z-index: 5;
+    }
+    .page-footer-zone {
+      border-bottom: none;
+      border-top: 1px dashed transparent;
+      margin-top: auto;
+    }
+    .a4-page:hover .page-header-zone { border-bottom-color: #e2e8f0; }
+    .a4-page:hover .page-footer-zone { border-top-color: #e2e8f0; }
+
+    .hf-editable {
+      outline: none;
+      min-width: 120px;
+    }
+    .hf-editable:empty::before {
+      content: attr(data-placeholder);
+      color: #cbd5e1;
+    }
+
+    .page-body-zone {
+      flex: 1;
+      padding: 24px 56px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .flow-editor {
+      width: 100%;
+      height: 100%;
+      outline: none;
+      font-size: 16px;
+      line-height: 1.65;
+      color: #0f172a;
+      word-wrap: break-word;
+      overflow-y: auto;
+    }
+    .flow-editor:empty::before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+    .flow-editor p { margin-bottom: 0.6em; }
+    .flow-editor ul, .flow-editor ol { padding-left: 24px; margin-bottom: 0.6em; }
+    .page-break-marker {
+      border-top: 2px dashed #3b82f6;
+      margin: 14px 0;
+      text-align: center;
+      font-size: 11px;
+      color: #3b82f6;
+      user-select: none;
+    }
+
+    /* Floating Draggable Elements (Text Box & Image) */
+    .floating-item {
+      position: absolute;
+      cursor: move;
+      user-select: none;
+      touch-action: none;
+      border: 1.5px solid transparent;
+      transition: box-shadow 0.12s;
+    }
+    .floating-item.selected {
+      border: 1.5px dashed #2563eb !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+    .floating-item.editing-text {
+      cursor: text;
+      user-select: text;
+    }
+
+    .float-textbox-content {
+      width: 100%;
+      height: 100%;
+      padding: 8px 10px;
+      outline: none;
+      overflow: auto;
+      word-wrap: break-word;
+    }
+
+    .float-image-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .float-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      display: block;
+    }
+    .float-image-caption {
+      font-size: 0.78rem;
+      text-align: center;
+      padding: 3px 4px;
+      background: rgba(255,255,255,0.85);
+      color: #334155;
+      outline: none;
+    }
+
+    .resize-handle {
+      display: none;
+      position: absolute;
+      right: -7px;
+      bottom: -7px;
+      width: 15px;
+      height: 15px;
+      background: #2563eb;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      cursor: nwse-resize;
+      z-index: 20;
+    }
+    .rotate-handle {
+      display: none;
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 18px;
+      background: #0d9488;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      cursor: grab;
+      z-index: 20;
+    }
+    .floating-item.selected .resize-handle,
+    .floating-item.selected .rotate-handle {
+      display: block;
+    }
+
+    .page-controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-surface);
+      padding: 8px 16px;
+      border-radius: 99px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+    }
+
+    /* Notes & Cards */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .note-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .note-card.pinned { border-top: 4px solid var(--primary); }
+    .note-thumb {
+      width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 7px;
+    }
+
+    /* Settings, Profile & Reports */
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-card h4 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .setting-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .setting-row:last-child { border-bottom: none; }
+
+    .storage-bar {
+      height: 12px;
+      background: var(--bg-app);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .storage-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1d4ed8, #0d9488);
+      width: 5%;
+      transition: width 0.3s;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-surface);
+      border-radius: 14px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; }
+    .form-group input, .form-group textarea, .form-group select { width: 100%; }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      bottom: 72px;
+      right: 20px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow-lg);
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* Mandatory Personal Footer */
+    .app-footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-light);
+      padding: 14px 20px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: auto;
+    }
+    .app-footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .app-footer a:hover { text-decoration: underline; }
+
+    /* Mobile More Toolbar Drawer */
+    .mobile-more-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .content-wrapper { margin-left: 0; padding-bottom: 62px; }
+      .mobile-topbar { display: flex; }
+      .mobile-bottom-nav { display: flex; }
+      .view-container { padding: 14px; }
+      #view-editor.active { height: calc(100vh - 110px); }
+      .mobile-more-tools {
+        display: none;
+        width: 100%;
+        padding-top: 8px;
+        border-top: 1px solid var(--border-light);
+      }
+      .mobile-more-tools.open { display: flex; }
+      .app-footer { padding-bottom: 74px; }
+    }
+
+    @media (min-width: 901px) {
+      #btn-toggle-more-tools { display: none; }
+    }
+
+    /* ================= PRINT STYLES ================= */
+    @media print {
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      body, html {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .sidebar, .mobile-topbar, .mobile-bottom-nav, .editor-top-bar,
+      .editor-toolbar, .find-bar, .page-controls-bar, .app-footer,
+      .toast-box, .modal-backdrop, .resize-handle, .rotate-handle {
+        display: none !important;
+      }
+      .content-wrapper, .view-container, #view-editor, .a4-workspace, .a4-scale-wrapper {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        transform: none !important;
+        display: block !important;
+        overflow: visible !important;
+        height: auto !important;
+      }
+      .a4-page {
+        box-shadow: none !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+        border: none !important;
+      }
+      .a4-page.print-excluded {
+        display: none !important;
+      }
+      .floating-item {
+        border-color: transparent !important;
+        box-shadow: none !important;
+      }
+      .page-break-marker {
+        visibility: hidden;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Top Header -->
+    <header class="mobile-topbar">
+      <div style="display:flex;align-items:center;gap:9px;">
+        <div class="brand-logo" style="width:32px;height:32px;font-size:0.95rem;">SW</div>
+        <div>
+          <strong style="font-size:0.95rem;display:block;line-height:1.1;">Smart Writing Studio</strong>
+          <small style="font-size:0.7rem;color:var(--text-muted);">Write, Design, Save & Print</small>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-secondary btn-sm" onclick="toggleTheme()" title="Theme">🌓</button>
+        <button class="btn-primary btn-sm" onclick="createNewDocument()">+ <span data-i18n="new_doc">নতুন</span></button>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <!-- Desktop Sidebar -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-logo">SW</div>
+          <div class="brand-text">
+            <h1>Smart Writing Studio</h1>
+            <p>Write, Design, Save & Print</p>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+            <span class="ico" data-ico="home"></span> <span data-i18n="nav_dashboard">ড্যাশবোর্ড</span>
+          </button>
+          <button class="nav-item" data-view="editor" onclick="openLastOrNewDoc()">
+            <span class="ico" data-ico="edit"></span> <span data-i18n="nav_editor">রাইটিং এডিটর</span>
+          </button>
+          <button class="nav-item" data-view="notes" onclick="switchView('notes')">
+            <span class="ico" data-ico="note"></span> <span data-i18n="nav_notes">নোটস</span>
+            <span class="nav-badge" id="badge-notes">0</span>
+          </button>
+          <button class="nav-item" data-view="reports" onclick="switchView('reports')">
+            <span class="ico" data-ico="chart"></span> <span data-i18n="nav_reports">রিপোর্ট ও স্টোরেজ</span>
+          </button>
+          <button class="nav-item" data-view="trash" onclick="switchView('trash')">
+            <span class="ico" data-ico="trash"></span> <span data-i18n="nav_trash">ট্র্যাশ</span>
+            <span class="nav-badge" id="badge-trash">0</span>
+          </button>
+          <button class="nav-item" data-view="settings" onclick="switchView('settings')">
+            <span class="ico" data-ico="settings"></span> <span data-i18n="nav_settings">সেটিংস</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-profile" onclick="switchView('profile')">
+          <div class="avatar-sm" id="sidebar-avatar">SF</div>
+          <div style="overflow:hidden;">
+            <div id="sidebar-name" style="font-weight:600;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Salman Farshi</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);" data-i18n="view_profile">প্রোফাইল দেখুন</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Wrapper -->
+      <div class="content-wrapper">
+        <main class="view-container" id="main-container">
+
+          <!-- ================= 1. DASHBOARD VIEW ================= -->
+          <section id="view-dashboard" class="view-section active">
+            <!-- Emergency Notice Banner -->
+            <div id="dashboard-notices" class="notice-banner-wrap"></div>
+
+            <!-- Welcome Hero -->
+            <div class="welcome-hero">
+              <div>
+                <h2 id="welcome-greeting">স্বাগতম, Smart Writing Studio-তে!</h2>
+                <p data-i18n="hero_sub">আপনার অফলাইন A4 ডকুমেন্ট, ডিজাইন এবং নোটস সবকিছু নিরাপদে সংরক্ষিত আছে।</p>
+              </div>
+              <div class="clock-box">
+                <div class="clock-time" id="live-clock">00:00:00</div>
+                <div class="clock-date" id="live-date">Loading date...</div>
+              </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);"><span class="ico" data-ico="doc"></span></div>
+                <div>
+                  <div class="stat-val" id="stat-total-docs">0</div>
+                  <div class="stat-lbl" data-i18n="stat_docs">মোট ডকুমেন্ট</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon" style="background:var(--warning-soft);color:var(--warning);"><span class="ico" data-ico="draft"></span></div>
+                <div>
+                  <div class="stat-val" id="stat-draft-docs">0</div>
+                  <div class="stat-lbl" data-i18n="stat_drafts">ড্রাফট ডকুমেন্ট</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon" style="background:var(--success-soft);color:var(--success);"><span class="ico" data-ico="note"></span></div>
+                <div>
+                  <div class="stat-val" id="stat-total-notes">0</div>
+                  <div class="stat-lbl" data-i18n="stat_notes">সংরক্ষিত নোট</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(13,148,136,0.15);color:var(--accent);"><span class="ico" data-ico="db"></span></div>
+                <div>
+                  <div class="stat-val" id="stat-storage">0 KB</div>
+                  <div class="stat-lbl" data-i18n="stat_storage">ব্যবহৃত স্টোরেজ</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+              <button class="btn-primary" onclick="createNewDocument()">
+                <span class="ico" data-ico="plus"></span> <span data-i18n="btn_new_a4">নতুন A4 ডকুমেন্ট</span>
+              </button>
+              <button class="btn-secondary" onclick="createNewDocument('landscape')">
+                <span class="ico" data-ico="landscape"></span> <span data-i18n="btn_new_land">Landscape ডকুমেন্ট</span>
+              </button>
+              <button class="btn-secondary" onclick="openNoteModal()">
+                <span class="ico" data-ico="note"></span> <span data-i18n="btn_new_note">দ্রুত নোট লিখুন</span>
+              </button>
+              <button class="btn-secondary" onclick="openNoticeModal()">
+                <span class="ico" data-ico="bell"></span> <span data-i18n="btn_new_notice">জরুরি নোটিশ যোগ</span>
+              </button>
+            </div>
+
+            <!-- Search & Recent Documents -->
+            <div class="section-header">
+              <h3 data-i18n="recent_docs">সাম্প্রতিক ডকুমেন্টসমূহ</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input type="text" id="doc-search-input" placeholder="ডকুমেন্ট খুঁজুন..." oninput="renderDashboardDocs()" />
+                <select id="doc-filter-status" onchange="renderDashboardDocs()">
+                  <option value="all">সকল ডকুমেন্ট</option>
+                  <option value="saved">Saved</option>
+                  <option value="draft">Draft</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="docs-grid" id="dashboard-docs-grid"></div>
+          </section>
+
+          <!-- ================= 2. ADVANCED WRITING EDITOR VIEW ================= -->
+          <section id="view-editor" class="view-section">
+            <!-- Top Action Bar -->
+            <div class="editor-top-bar">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button class="btn-secondary btn-sm" onclick="switchView('dashboard')" title="Back">←</button>
+                <input type="text" id="editor-doc-title" class="doc-title-input" value="Untitled Document" onchange="updateDocMeta()" />
+                <select id="editor-doc-status" class="tb-select" onchange="updateDocMeta()">
+                  <option value="draft">Draft</option>
+                  <option value="saved">Saved</option>
+                </select>
+                <span id="autosave-indicator" style="font-size:0.78rem;color:var(--success);font-weight:600;">✓ Saved</span>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <button class="btn-secondary btn-sm" onclick="manualSaveDoc()"><span class="ico" data-ico="save"></span> Save</button>
+                <button class="btn-secondary btn-sm" onclick="openPageSetupModal()"><span class="ico" data-ico="page"></span> Page Setup</button>
+                <button class="btn-secondary btn-sm" onclick="openPrintModal()"><span class="ico" data-ico="print"></span> Print / PDF</button>
+                <button class="btn-primary btn-sm" onclick="openExportModal()"><span class="ico" data-ico="download"></span> Export JPG/PNG</button>
+              </div>
+            </div>
+
+            <!-- Rich Formatting & Layer Toolbar -->
+            <div class="editor-toolbar">
+              <!-- Mode Switcher -->
+              <div class="tb-group">
+                <div class="mode-switcher">
+                  <button class="mode-btn active" id="mode-text-btn" onclick="setEditorMode('text')">✍️ Text Mode</button>
+                  <button class="mode-btn" id="mode-free-btn" onclick="setEditorMode('free')">📦 Free Box & Image</button>
+                </div>
+              </div>
+
+              <!-- Undo / Redo -->
+              <div class="tb-group">
+                <button class="tb-btn" onclick="execCmd('undo')" title="Undo">↩</button>
+                <button class="tb-btn" onclick="execCmd('redo')" title="Redo">↪</button>
+              </div>
+
+              <!-- Font & Size -->
+              <div class="tb-group">
+                <select class="tb-select" id="tb-font-family" onchange="applyFontFamily(this.value)" title="Font Family">
+                  <option value="'Hind Siliguri', 'Noto Sans Bengali', sans-serif">Hind Siliguri (বাংলা/EN)</option>
+                  <option value="'Kalpurush', 'SolaimanLipi', sans-serif">Kalpurush (বাংলা)</option>
+                  <option value="Georgia, serif">Georgia Serif</option>
+                  <option value="'Times New Roman', serif">Times New Roman</option>
+                  <option value="'Courier New', monospace">Courier Monospace</option>
+                  <option value="Arial, sans-serif">Arial Sans</option>
+                </select>
+                <select class="tb-select" id="tb-font-size" onchange="applyFontSize(this.value)" title="Font Size">
+                  <option value="12px">12px</option>
+                  <option value="14px">14px</option>
+                  <option value="16px" selected>16px</option>
+                  <option value="18px">18px</option>
+                  <option value="20px">20px</option>
+                  <option value="24px">24px</option>
+                  <option value="30px">30px</option>
+                  <option value="36px">36px</option>
+                </select>
+              </div>
+
+              <!-- Basic Text Styles -->
+              <div class="tb-group">
+                <button class="tb-btn" onclick="execCmd('bold')" title="Bold"><b>B</b></button>
+                <button class="tb-btn" onclick="execCmd('italic')" title="Italic"><i>I</i></button>
+                <button class="tb-btn" onclick="execCmd('underline')" title="Underline"><u>U</u></button>
+                <label class="color-picker-wrap tb-btn" title="Text Color">
+                  <span>A</span>
+                  <input type="color" value="#0f172a" onchange="applyTextColor(this.value)" />
+                </label>
+                <label class="color-picker-wrap tb-btn" title="Highlight Color">
+                  <span style="background:#fef08a;padding:0 3px;color:#000;">H</span>
+                  <input type="color" value="#fef08a" onchange="applyBgColor(this.value)" />
+                </label>
+              </div>
+
+              <!-- Mobile Expand Toggle -->
+              <button class="btn-secondary btn-sm" id="btn-toggle-more-tools" onclick="toggleMoreTools()">⚙️ More Tools</button>
+
+              <!-- Collapsible Extra Tools on Mobile -->
+              <div class="mobile-more-tools" id="mobile-more-tools">
+                <!-- Alignment -->
+                <div class="tb-group">
+                  <button class="tb-btn" onclick="execCmd('justifyLeft')" title="Align Left">⬅</button>
+                  <button class="tb-btn" onclick="execCmd('justifyCenter')" title="Align Center">↔</button>
+                  <button class="tb-btn" onclick="execCmd('justifyRight')" title="Align Right">➡</button>
+                  <button class="tb-btn" onclick="execCmd('justifyFull')" title="Justify">☰</button>
+                </div>
+
+                <!-- Headings & Lists -->
+                <div class="tb-group">
+                  <select class="tb-select" onchange="applyBlockFormat(this.value)" title="Heading">
+                    <option value="P">Normal</option>
+                    <option value="H1">Heading 1</option>
+                    <option value="H2">Heading 2</option>
+                    <option value="H3">Subheading</option>
+                  </select>
+                  <button class="tb-btn" onclick="execCmd('insertUnorderedList')" title="Bullets">• List</button>
+                  <button class="tb-btn" onclick="execCmd('insertOrderedList')" title="Numbering">1. List</button>
+                </div>
+
+                <!-- Line & Paragraph Spacing -->
+                <div class="tb-group">
+                  <select class="tb-select" onchange="applyLineSpacing(this.value)" title="Line Spacing">
+                    <option value="1.3">Line 1.3</option>
+                    <option value="1.65" selected>Line 1.65</option>
+                    <option value="2.0">Line 2.0</option>
+                    <option value="2.5">Line 2.5</option>
+                  </select>
+                  <select class="tb-select" onchange="applyParaSpacing(this.value)" title="Paragraph Spacing">
+                    <option value="0.4em">Para Tight</option>
+                    <option value="0.7em" selected>Para Normal</option>
+                    <option value="1.2em">Para Wide</option>
+                  </select>
+                </div>
+
+                <!-- Clipboard & Find -->
+                <div class="tb-group">
+                  <button class="tb-btn" onclick="clipboardAction('cut')" title="Cut">✂️</button>
+                  <button class="tb-btn" onclick="clipboardAction('copy')" title="Copy">📋</button>
+                  <button class="tb-btn" onclick="clipboardAction('paste')" title="Paste">📥</button>
+                  <button class="tb-btn" onclick="execCmd('selectAll')" title="Select All">All</button>
+                  <button class="tb-btn" onclick="toggleFindBar()" title="Find & Replace">🔍</button>
+                </div>
+
+                <!-- Free Box & Image Controls -->
+                <div class="tb-group" style="background:var(--primary-soft);padding:3px 6px;border-radius:8px;">
+                  <button class="tb-btn" onclick="addFreeTextBox()" title="Add Draggable Text Box">+ Text Box</button>
+                  <label class="tb-btn" style="cursor:pointer;" title="Insert Image (JPG, PNG, WEBP)">
+                    🖼️ + Image
+                    <input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" multiple style="display:none;" onchange="handleImageUpload(event)" />
+                  </label>
+                  <input type="color" id="layer-bg-color" value="#ffffff" title="Selected Box Background" onchange="styleSelectedLayer('bg', this.value)" style="width:24px;height:24px;border:none;background:none;" />
+                  <input type="color" id="layer-border-color" value="#1d4ed8" title="Selected Box/Image Border" onchange="styleSelectedLayer('border', this.value)" style="width:24px;height:24px;border:none;background:none;" />
+                  <button class="tb-btn" onclick="layerOrder('front')" title="Bring Forward">⬆ Front</button>
+                  <button class="tb-btn" onclick="layerOrder('back')" title="Send Backward">⬇ Back</button>
+                  <button class="tb-btn" id="btn-crop-image" onclick="openCropModal()" title="Crop Selected Image">✂️ Crop</button>
+                  <button class="tb-btn" onclick="deleteSelectedLayers()" style="color:var(--danger);" title="Delete Selected">🗑️</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Find & Replace Bar -->
+            <div class="find-bar" id="find-bar">
+              <input type="text" id="find-text" placeholder="Find text..." style="padding:5px 10px;" />
+              <input type="text" id="replace-text" placeholder="Replace with..." style="padding:5px 10px;" />
+              <button class="btn-secondary btn-sm" onclick="findAndReplace(false)">Replace</button>
+              <button class="btn-primary btn-sm" onclick="findAndReplace(true)">Replace All</button>
+              <button class="btn-ghost btn-sm" onclick="toggleFindBar()">✕</button>
+            </div>
+
+            <!-- A4 Canvas Workspace -->
+            <div class="a4-workspace" id="a4-workspace" onclick="deselectAllLayers(event)">
+              <div class="a4-scale-wrapper" id="a4-scale-wrapper"></div>
+
+              <!-- Multi-Page & Zoom Floating Controls -->
+              <div class="page-controls-bar">
+                <button class="btn-primary btn-sm" onclick="addPage()">+ Add A4 Page</button>
+                <button class="btn-secondary btn-sm" onclick="insertPageBreak()">--- Page Break</button>
+                <button class="btn-secondary btn-sm" onclick="deleteCurrentPage()" style="color:var(--danger);">Delete Page</button>
+                <span style="font-size:0.82rem;color:var(--text-muted);" id="zoom-label">100%</span>
+                <button class="btn-ghost btn-sm" onclick="adjustZoom(-0.1)">−</button>
+                <button class="btn-ghost btn-sm" onclick="adjustZoom(0.1)">+</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================= 3. NOTES VIEW ================= -->
+          <section id="view-notes" class="view-section">
+            <div class="section-header">
+              <div>
+                <h2 data-i18n="notes_title">সংরক্ষিত নোটস (Notes)</h2>
+                <p style="font-size:0.88rem;color:var(--text-muted);">দ্রুত নোট লিখুন, ছবি যুক্ত করুন এবং যেকোনো নোটকে এক ক্লিকে A4 ডকুমেন্টে রূপান্তর করুন।</p>
+              </div>
+              <button class="btn-primary" onclick="openNoteModal()">+ <span data-i18n="btn_new_note">নতুন নোট</span></button>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
+              <input type="text" id="note-search-input" placeholder="নোট খুঁজুন..." oninput="renderNotes()" style="flex:1;min-width:200px;" />
+              <select id="note-sort-select" onchange="renderNotes()">
+                <option value="newest">নতুন থেকে পুরাতন</option>
+                <option value="oldest">পুরাতন থেকে নতুন</option>
+              </select>
+            </div>
+
+            <div class="notes-grid" id="notes-grid"></div>
+          </section>
+
+          <!-- ================= 4. REPORTS VIEW ================= -->
+          <section id="view-reports" class="view-section">
+            <div class="section-header">
+              <h2>রিপোর্ট ও স্টোরেজ বিশ্লেষণ (Reports)</h2>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div><div class="stat-val" id="rep-docs">0</div><div class="stat-lbl">মোট ডকুমেন্ট</div></div>
+              </div>
+              <div class="stat-card">
+                <div><div class="stat-val" id="rep-notes">0</div><div class="stat-lbl">মোট নোট</div></div>
+              </div>
+              <div class="stat-card">
+                <div><div class="stat-val" id="rep-images">0</div><div class="stat-lbl">মোট সংযুক্ত ছবি</div></div>
+              </div>
+              <div class="stat-card">
+                <div><div class="stat-val" id="rep-size">0 KB</div><div class="stat-lbl">মোট সংরক্ষিত ডেটা</div></div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <h4>Browser Offline Storage (IndexedDB)</h4>
+              <p id="storage-detail-text" style="font-size:0.9rem;color:var(--text-muted);">হিসাব করা হচ্ছে...</p>
+              <div class="storage-bar"><div class="storage-fill" id="storage-fill-bar"></div></div>
+              <p id="storage-warning-msg" style="font-size:0.85rem;color:var(--danger);font-weight:600;display:none;">⚠️ সতর্কতা: ব্রাউজার স্টোরেজ ৮০% পূর্ণ হয়ে গেছে! অনুগ্রহ করে Backup ডাউনলোড করুন।</p>
+            </div>
+
+            <div class="panel-card">
+              <h4>সর্বশেষ সম্পাদিত ডকুমেন্টসমূহ</h4>
+              <div id="report-recent-list" style="font-size:0.92rem;"></div>
+            </div>
+          </section>
+
+          <!-- ================= 5. TRASH VIEW ================= -->
+          <section id="view-trash" class="view-section">
+            <div class="section-header">
+              <div>
+                <h2>ট্র্যাশ ও পুনরুদ্ধার (Trash)</h2>
+                <p style="font-size:0.88rem;color:var(--text-muted);">ভুল করে মুছে ফেলা ডকুমেন্ট বা নোট এখান থেকে Restore করতে পারবেন।</p>
+              </div>
+              <button class="btn-danger btn-sm" onclick="emptyTrash()">Empty Trash</button>
+            </div>
+            <div class="docs-grid" id="trash-grid"></div>
+          </section>
+
+          <!-- ================= 6. SETTINGS VIEW ================= -->
+          <section id="view-settings" class="view-section">
+            <div class="section-header">
+              <h2>অ্যাপ্লিকেশন সেটিংস (Settings)</h2>
+            </div>
+
+            <!-- Appearance & Language -->
+            <div class="panel-card">
+              <h4>সাধারণ ও ইন্টারফেস সেটিংস</h4>
+              <div class="setting-row">
+                <div><strong>থিম মোড (Theme)</strong><div style="font-size:0.84rem;color:var(--text-muted);">Light বা Dark Mode নির্বাচন করুন</div></div>
+                <select id="set-theme" onchange="applySetting('theme', this.value)">
+                  <option value="light">☀️ Light Mode</option>
+                  <option value="dark">🌙 Dark Mode</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <div><strong>অ্যাপের ভাষা (Language)</strong><div style="font-size:0.84rem;color:var(--text-muted);">বাংলা বা English ইন্টারফেস</div></div>
+                <select id="set-lang" onchange="applySetting('lang', this.value)">
+                  <option value="bn">বাংলা (Bangla)</option>
+                  <option value="en">English</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <div><strong>Auto-Save সুবিধা</strong><div style="font-size:0.84rem;color:var(--text-muted);">প্রতিটি পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষণ করবে</div></div>
+                <select id="set-autosave" onchange="applySetting('autosave', this.value === 'true')">
+                  <option value="true">চালু (On)</option>
+                  <option value="false">বন্ধ (Off)</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <div><strong>Default Font Family & Size</strong></div>
+                <div style="display:flex;gap:8px;">
+                  <select id="set-font" onchange="applySetting('defaultFont', this.value)">
+                    <option value="'Hind Siliguri', 'Noto Sans Bengali', sans-serif">Hind Siliguri</option>
+                    <option value="'Kalpurush', sans-serif">Kalpurush</option>
+                    <option value="Georgia, serif">Georgia</option>
+                    <option value="Arial, sans-serif">Arial</option>
+                  </select>
+                  <select id="set-fontsize" onchange="applySetting('defaultFontSize', this.value)">
+                    <option value="14px">14px</option>
+                    <option value="16px">16px</option>
+                    <option value="18px">18px</option>
+                  </select>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div><strong>Default A4 Orientation</strong></div>
+                <select id="set-orientation" onchange="applySetting('defaultOrientation', this.value)">
+                  <option value="portrait">A4 Portrait</option>
+                  <option value="landscape">A4 Landscape</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Emergency Notice Management -->
+            <div class="panel-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h4 style="border:none;margin:0;padding:0;">জরুরি নোটিশ ব্যবস্থাপনা (Emergency Notices)</h4>
+                <button class="btn-primary btn-sm" onclick="openNoticeModal()">+ নতুন নোটিশ</button>
+              </div>
+              <div id="settings-notices-list"></div>
+            </div>
+
+            <!-- Backup & Restore -->
+            <div class="panel-card">
+              <h4>ডেটা ব্যাকআপ ও রিস্টোর (JSON Backup)</h4>
+              <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:12px;">আপনার সকল ডকুমেন্ট, ছবি, নোট এবং সেটিংস একটি JSON ফাইলে সংরক্ষণ করুন।</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn-primary" onclick="exportFullBackup()">⬇️ Export JSON Backup</button>
+                <label class="btn-secondary" style="cursor:pointer;">
+                  ⬆️ Import JSON Backup
+                  <input type="file" accept=".json" style="display:none;" onchange="importFullBackup(event)" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="panel-card" style="border-color:var(--danger);">
+              <h4 style="color:var(--danger);">⚠️ বিপজ্জনক এলাকা (Danger Zone)</h4>
+              <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:14px;">সতর্কতা: ব্যাকআপ ছাড়া ডেটা মুছে ফেললে তা আর ফিরিয়ে আনা যাবে না।</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn-secondary" style="color:var(--danger);border-color:var(--danger);" onclick="dangerClearDocs()">সকল ডকুমেন্ট মুছুন</button>
+                <button class="btn-secondary" style="color:var(--danger);border-color:var(--danger);" onclick="dangerClearNotes()">সব নোট মুছুন</button>
+                <button class="btn-danger" onclick="dangerFactoryReset()">Reset Application</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================= 7. PROFILE VIEW ================= -->
+          <section id="view-profile" class="view-section">
+            <div class="section-header">
+              <h2>ব্যবহারকারীর প্রোফাইল (Profile)</h2>
+            </div>
+            <div class="panel-card" style="max-width:620px;">
+              <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px;">
+                <div class="avatar-sm" id="profile-avatar-preview" style="width:74px;height:74px;font-size:1.6rem;">SF</div>
+                <div>
+                  <label class="btn-secondary btn-sm" style="cursor:pointer;">
+                    📷 ছবি পরিবর্তন করুন
+                    <input type="file" accept="image/*" style="display:none;" onchange="uploadProfilePhoto(event)" />
+                  </label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>আপনার নাম</label>
+                <input type="text" id="prof-name" value="Salman Farshi" />
+              </div>
+              <div class="form-group">
+                <label>ইমেইল ঠিকানা</label>
+                <input type="email" id="prof-email" placeholder="example@email.com" />
+              </div>
+              <div class="form-group">
+                <label>নিজের পরিচিতি (Bio)</label>
+                <textarea id="prof-bio" rows="3" placeholder="আপনার সম্পর্কে কিছু লিখুন..."></textarea>
+              </div>
+              <button class="btn-primary" onclick="saveProfile()">প্রোফাইল সংরক্ষণ করুন</button>
+            </div>
+          </section>
+
+        </main>
+
+        <!-- Mandatory Personal Footer -->
+        <footer class="app-footer">
+          Smart Writing Studio Developed for Personal Use Website: <a href="https://salmanfarshi1630.github.io/" target="_blank" rel="noopener">https://salmanfarshi1630.github.io/</a>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav">
+      <button class="mob-nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">🏠<span>হোম</span></button>
+      <button class="mob-nav-btn" data-view="editor" onclick="openLastOrNewDoc()">✍️<span>এডিটর</span></button>
+      <button class="mob-nav-btn" data-view="notes" onclick="switchView('notes')">📝<span>নোটস</span></button>
+      <button class="mob-nav-btn" data-view="reports" onclick="switchView('reports')">📊<span>রিপোর্ট</span></button>
+      <button class="mob-nav-btn" data-view="settings" onclick="switchView('settings')">⚙️<span>সেটিংস</span></button>
+    </nav>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+  <!-- Note Modal -->
+  <div class="modal-backdrop" id="note-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="note-modal-title">নতুন নোট</h3>
+        <button class="btn-ghost" onclick="closeModal('note-modal')">✕</button>
+      </div>
+      <input type="hidden" id="note-edit-id" />
+      <div class="form-group">
+        <label>নোটের শিরোনাম</label>
+        <input type="text" id="note-title-inp" placeholder="নোটের নাম লিখুন..." />
+      </div>
+      <div class="form-group">
+        <label>নোটের বিবরণ</label>
+        <textarea id="note-body-inp" rows="5" placeholder="বিস্তারিত লিখুন..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>ছবি যুক্ত করুন (ঐচ্ছিক)</label>
+        <input type="file" accept="image/*" onchange="handleNoteImage(event)" />
+        <img id="note-img-preview" style="display:none;max-height:140px;margin-top:8px;border-radius:8px;" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-secondary" onclick="closeModal('note-modal')">বাতিল</button>
+        <button class="btn-primary" onclick="saveNote()">নোট সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notice Modal -->
+  <div class="modal-backdrop" id="notice-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>জরুরি নোটিশ</h3>
+        <button class="btn-ghost" onclick="closeModal('notice-modal')">✕</button>
+      </div>
+      <input type="hidden" id="notice-edit-id" />
+      <div class="form-group">
+        <label>নোটিশের লেখা</label>
+        <textarea id="notice-text-inp" rows="3" placeholder="জরুরি নোটিশ লিখুন..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>নোটিশের রং</label>
+        <select id="notice-color-inp">
+          <option value="red">🔴 লাল (জরুরি সতর্কতা)</option>
+          <option value="amber">🟡 হলুদ (গুরুত্বপূর্ণ)</option>
+          <option value="blue">🔵 নীল (তথ্যমূলক)</option>
+          <option value="green">🟢 সবুজ (সাধারণ)</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-secondary" onclick="closeModal('notice-modal')">বাতিল</button>
+        <button class="btn-primary" onclick="saveNotice()">সংরক্ষণ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page Setup Modal -->
+  <div class="modal-backdrop" id="pagesetup-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>A4 Page Setup</h3>
+        <button class="btn-ghost" onclick="closeModal('pagesetup-modal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Page Orientation</label>
+        <select id="ps-orientation">
+          <option value="portrait">A4 Portrait (210mm × 297mm)</option>
+          <option value="landscape">A4 Landscape (297mm × 210mm)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Page Margin (Padding)</label>
+        <select id="ps-margin">
+          <option value="24px 32px">Narrow (কম মার্জিন)</option>
+          <option value="32px 56px">Normal (স্ট্যান্ডার্ড)</option>
+          <option value="48px 76px">Wide (বেশি মার্জিন)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Page Background Color</label>
+        <input type="color" id="ps-bgcolor" value="#ffffff" style="height:40px;" />
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" id="ps-pagenum" checked style="width:auto;margin-right:6px;" /> স্বয়ংক্রিয় Page Number দেখান</label>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-secondary" onclick="closeModal('pagesetup-modal')">বাতিল</button>
+        <button class="btn-primary" onclick="applyPageSetup()">প্রয়োগ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print / PDF Modal -->
+  <div class="modal-backdrop" id="print-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Print & Save as PDF (A4)</h3>
+        <button class="btn-ghost" onclick="closeModal('print-modal')">✕</button>
+      </div>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:12px;">
+        প্রিন্ট ডায়ালগে <strong>"Save as PDF"</strong> নির্বাচন করলে সরাসরি A4 PDF হিসেবে সেভ হবে। সাইডবার বা টুলবার প্রিন্ট হবে না।
+      </p>
+      <div class="form-group">
+        <label>কোন পৃষ্ঠা প্রিন্ট করবেন?</label>
+        <select id="print-range-mode" onchange="document.getElementById('print-custom-pages').style.display = this.value==='custom'?'block':'none'">
+          <option value="all">সকল পৃষ্ঠা (All Pages)</option>
+          <option value="custom">নির্দিষ্ট পৃষ্ঠা (যেমন: 1, 2)</option>
+        </select>
+        <input type="text" id="print-custom-pages" placeholder="পৃষ্ঠা নম্বর লিখুন, যেমন: 1, 3" style="display:none;margin-top:8px;" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-secondary" onclick="closeModal('print-modal')">বন্ধ করুন</button>
+        <button class="btn-primary" onclick="executeA4Print()">🖨️ Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JPG/PNG Export Modal -->
+  <div class="modal-backdrop" id="export-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>High-Resolution Image Export</h3>
+        <button class="btn-ghost" onclick="closeModal('export-modal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>ফাইলের নাম</label>
+        <input type="text" id="export-filename" value="Smart-Document" />
+      </div>
+      <div class="form-group">
+        <label>ফরম্যাট নির্বাচন করুন</label>
+        <select id="export-format">
+          <option value="image/jpeg">JPG Image (.jpg)</option>
+          <option value="image/png">PNG Image (.png)</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-secondary" onclick="closeModal('export-modal')">বাতিল</button>
+        <button class="btn-primary" onclick="exportPagesAsImages()">⬇️ Download Image</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Crop Modal -->
+  <div class="modal-backdrop" id="crop-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>ছবি Crop করুন</h3>
+        <button class="btn-ghost" onclick="closeModal('crop-modal')">✕</button>
+      </div>
+      <div style="text-align:center;background:#0f172a;padding:10px;border-radius:8px;margin-bottom:12px;">
+        <canvas id="crop-canvas" style="max-width:100%;max-height:280px;"></canvas>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <div><label style="font-size:0.8rem;">বাম/ডান কাটুন (%)</label><input type="range" id="crop-x" min="0" max="40" value="0" oninput="previewCrop()" /></div>
+        <div><label style="font-size:0.8rem;">উপর/নিচ কাটুন (%)</label><input type="range" id="crop-y" min="0" max="40" value="0" oninput="previewCrop()" /></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-secondary" onclick="closeModal('crop-modal')">বাতিল</button>
+        <button class="btn-primary" onclick="applyCrop()">Crop সংরক্ষণ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-box" id="toast-box"></div>
+
+  <script>
+    /* ==================== INLINE SVG ICONS ==================== */
+    const SVG_ICONS = {
+      home: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+      edit: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+      note: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+      chart: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+      trash: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+      settings: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+      doc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+      draft: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+      db: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+      plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+      landscape: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/></svg>',
+      bell: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+      save: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>',
+      page: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/></svg>',
+      print: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+      download: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+    };
+
+    function hydrateIcons() {
+      document.querySelectorAll('.ico').forEach(el => {
+        const key = el.dataset.ico;
+        if (SVG_ICONS[key]) el.innerHTML = SVG_ICONS[key];
+      });
+    }
+
+    /* ==================== INDEXEDDB STORAGE ENGINE ==================== */
+    const DB_NAME = 'SmartWritingStudioDB';
+    const DB_VER = 1;
+    let db = null;
+
+    const AppState = {
+      documents: [],
+      notes: [],
+      notices: [],
+      trash: [],
+      settings: {
+        theme: 'light',
+        lang: 'bn',
+        autosave: true,
+        defaultFont: "'Hind Siliguri', 'Noto Sans Bengali', sans-serif",
+        defaultFontSize: '16px',
+        defaultOrientation: 'portrait',
+        profile: {
+          name: 'Salman Farshi',
+          email: '',
+          bio: 'Personal Smart Writing Studio User',
+          avatar: ''
+        }
+      },
+      activeDocId: null,
+      activePageIdx: 0,
+      editorMode: 'text',
+      selectedLayerIds: new Set(),
+      zoom: 1,
+      tempNoteImg: ''
+    };
+
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          ['documents', 'notes', 'notices', 'trash', 'meta'].forEach(store => {
+            if (!idb.objectStoreNames.contains(store)) {
+              idb.createObjectStore(store, { keyPath: 'id' });
+            }
+          });
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function dbGetAll(storeName) {
+      if (!db) {
+        return JSON.parse(localStorage.getItem('sws_' + storeName) || '[]');
+      }
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    async function dbPut(storeName, item) {
+      if (!db) {
+        const list = JSON.parse(localStorage.getItem('sws_' + storeName) || '[]');
+        const idx = list.findIndex(x => x.id === item.id);
+        if (idx >= 0) list[idx] = item; else list.push(item);
+        localStorage.setItem('sws_' + storeName, JSON.stringify(list));
+        return;
+      }
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put(item);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    async function dbDelete(storeName, id) {
+      if (!db) {
+        const list = JSON.parse(localStorage.getItem('sws_' + storeName) || '[]').filter(x => x.id !== id);
+        localStorage.setItem('sws_' + storeName, JSON.stringify(list));
+        return;
+      }
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).delete(id);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    async function dbClear(storeName) {
+      if (!db) {
+        localStorage.removeItem('sws_' + storeName);
+        return;
+      }
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).clear();
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    /* ==================== I18N & SETTINGS ==================== */
+    const I18N = {
+      bn: {
+        nav_dashboard: 'ড্যাশবোর্ড',
+        nav_editor: 'রাইটিং এডিটর',
+        nav_notes: 'নোটস',
+        nav_reports: 'রিপোর্ট ও স্টোরেজ',
+        nav_trash: 'ট্র্যাশ',
+        nav_settings: 'সেটিংস',
+        view_profile: 'প্রোফাইল দেখুন',
+        hero_sub: 'আপনার অফলাইন A4 ডকুমেন্ট, ডিজাইন এবং নোটস সবকিছু নিরাপদে সংরক্ষিত আছে।',
+        stat_docs: 'মোট ডকুমেন্ট',
+        stat_drafts: 'ড্রাফট ডকুমেন্ট',
+        stat_notes: 'সংরক্ষিত নোট',
+        stat_storage: 'ব্যবহৃত স্টোরেজ',
+        btn_new_a4: 'নতুন A4 ডকুমেন্ট',
+        btn_new_land: 'Landscape ডকুমেন্ট',
+        btn_new_note: 'দ্রুত নোট লিখুন',
+        btn_new_notice: 'জরুরি নোটিশ যোগ',
+        recent_docs: 'সাম্প্রতিক ডকুমেন্টসমূহ',
+        notes_title: 'সংরক্ষিত নোটস (Notes)',
+        new_doc: 'নতুন'
+      },
+      en: {
+        nav_dashboard: 'Dashboard',
+        nav_editor: 'Writing Editor',
+        nav_notes: 'Notes',
+        nav_reports: 'Reports & Storage',
+        nav_trash: 'Trash',
+        nav_settings: 'Settings',
+        view_profile: 'View Profile',
+        hero_sub: 'Your offline A4 documents, designs, and notes are safely stored locally.',
+        stat_docs: 'Total Documents',
+        stat_drafts: 'Draft Documents',
+        stat_notes: 'Saved Notes',
+        stat_storage: 'Storage Used',
+        btn_new_a4: 'New A4 Document',
+        btn_new_land: 'Landscape Document',
+        btn_new_note: 'Quick Note',
+        btn_new_notice: 'Add Emergency Notice',
+        recent_docs: 'Recent Documents',
+        notes_title: 'Saved Notes',
+        new_doc: 'New'
+      }
+    };
+
+    function applyTranslations() {
+      const dict = I18N[AppState.settings.lang] || I18N.bn;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+
+    async function applySetting(key, val) {
+      AppState.settings[key] = val;
+      if (key === 'theme') {
+        document.documentElement.setAttribute('data-theme', val);
+      }
+      if (key === 'lang') {
+        applyTranslations();
+      }
+      await dbPut('meta', { id: 'app_settings', ...AppState.settings });
+      showToast('সেটিংস সংরক্ষিত হয়েছে');
+    }
+
+    function toggleTheme() {
+      const next = AppState.settings.theme === 'light' ? 'dark' : 'light';
+      document.getElementById('set-theme').value = next;
+      applySetting('theme', next);
+    }
+
+    /* ==================== NAVIGATION & CLOCK ==================== */
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-item, .mob-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+
+      if (viewName === 'dashboard') refreshDashboard();
+      if (viewName === 'notes') renderNotes();
+      if (viewName === 'reports') renderReports();
+      if (viewName === 'trash') renderTrash();
+      if (viewName === 'settings') renderSettingsNotices();
+      if (viewName === 'editor') fitA4ScaleToViewport();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('live-date').textContent = now.toLocaleDateString('bn-BD', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      box.appendChild(t);
+      setTimeout(() => t.remove(), 2600);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    /* ==================== DASHBOARD & NOTICES ==================== */
+    function refreshDashboard() {
+      const name = AppState.settings.profile.name || 'Salman Farshi';
+      document.getElementById('welcome-greeting').textContent =
+        AppState.settings.lang === 'bn' ? `স্বাগতম, ${name}!` : `Welcome back, ${name}!`;
+
+      const total = AppState.documents.length;
+      const drafts = AppState.documents.filter(d => d.status === 'draft').length;
+      document.getElementById('stat-total-docs').textContent = total;
+      document.getElementById('stat-draft-docs').textContent = drafts;
+      document.getElementById('stat-total-notes').textContent = AppState.notes.length;
+      document.getElementById('badge-notes').textContent = AppState.notes.length;
+      document.getElementById('badge-trash').textContent = AppState.trash.length;
+
+      updateStorageStats();
+      renderDashboardNotices();
+      renderDashboardDocs();
+    }
+
+    function renderDashboardNotices() {
+      const wrap = document.getElementById('dashboard-notices');
+      const visible = AppState.notices
+        .filter(n => !n.hidden)
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      wrap.innerHTML = visible.map(n => `
+        <div class="notice-banner notice-${n.color || 'red'}">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong>${n.pinned ? '📌 ' : '⚠️ '}</strong>
+            <span>${escapeHtml(n.text)}</span>
+          </div>
+          <button class="btn-ghost btn-sm" onclick="toggleNoticeHide('${n.id}')" title="Hide">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderDashboardDocs() {
+      const q = (document.getElementById('doc-search-input').value || '').toLowerCase();
+      const filter = document.getElementById('doc-filter-status').value;
+      const grid = document.getElementById('dashboard-docs-grid');
+
+      const filtered = AppState.documents
+        .filter(d => (filter === 'all' || d.status === filter) && d.title.toLowerCase().includes(q))
+        .sort((a, b) => b.updatedAt - a.updatedAt);
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="panel-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);">
+          কোনো ডকুমেন্ট পাওয়া যায়নি। <strong>"নতুন A4 ডকুমেন্ট"</strong> বাটনে ক্লিক করে লেখা শুরু করুন!
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(doc => {
+        const plain = stripHtml(doc.pages?.[0]?.html || '').slice(0, 140) || 'খালি পৃষ্ঠা...';
+        const dateStr = new Date(doc.updatedAt).toLocaleDateString('bn-BD');
+        return `
+          <div class="doc-card">
+            <div onclick="openDocument('${doc.id}')" style="cursor:pointer;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong style="font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;">${escapeHtml(doc.title)}</strong>
+                <span class="doc-badge ${doc.status === 'saved' ? 'badge-saved' : 'badge-draft'}">${doc.status.toUpperCase()}</span>
+              </div>
+              <div class="doc-card-preview">${escapeHtml(plain)}</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;color:var(--text-muted);">
+              <span>${doc.pages.length} পৃষ্ঠা • ${dateStr}</span>
+              <div style="display:flex;gap:4px;">
+                <button class="btn-secondary btn-sm" onclick="openDocument('${doc.id}')">Open</button>
+                <button class="btn-ghost btn-sm" style="color:var(--danger);" onclick="moveDocToTrash('${doc.id}')">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ==================== DOCUMENT & A4 EDITOR ENGINE ==================== */
+    function createNewDocument(orientation = null, initialHtml = '', customTitle = null) {
+      const ori = orientation || AppState.settings.defaultOrientation || 'portrait';
+      const doc = {
+        id: 'doc_' + Date.now(),
+        title: customTitle || 'Untitled Document',
+        status: 'draft',
+        orientation: ori,
+        margin: '32px 56px',
+        bgColor: '#ffffff',
+        showPageNum: true,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        pages: [
+          {
+            id: 'pg_' + Date.now(),
+            headerLeft: '',
+            headerRight: '',
+            footerLeft: '',
+            html: initialHtml || `<p style="font-family:${AppState.settings.defaultFont};font-size:${AppState.settings.defaultFontSize};">এখানে লেখা শুরু করুন...</p>`,
+            layers: [] // { id, type: 'text'|'image', x, y, w, h, rot, z, bg, border, html, src, caption }
+          }
+        ]
+      };
+      AppState.documents.unshift(doc);
+      dbPut('documents', doc);
+      openDocument(doc.id);
+    }
+
+    function openLastOrNewDoc() {
+      if (AppState.activeDocId && AppState.documents.some(d => d.id === AppState.activeDocId)) {
+        openDocument(AppState.activeDocId);
+      } else if (AppState.documents.length > 0) {
+        openDocument(AppState.documents[0].id);
+      } else {
+        createNewDocument();
+      }
+    }
+
+    function openDocument(docId) {
+      const doc = AppState.documents.find(d => d.id === docId);
+      if (!doc) return;
+      AppState.activeDocId = doc.id;
+      AppState.activePageIdx = 0;
+      AppState.selectedLayerIds.clear();
+
+      document.getElementById('editor-doc-title').value = doc.title;
+      document.getElementById('editor-doc-status').value = doc.status;
+      switchView('editor');
+      renderA4Pages();
+      fitA4ScaleToViewport();
+    }
+
+    function getActiveDoc() {
+      return AppState.documents.find(d => d.id === AppState.activeDocId);
+    }
+
+    let autoSaveTimer = null;
+    function scheduleAutoSave() {
+      const ind = document.getElementById('autosave-indicator');
+      ind.textContent = '⏳ Saving...';
+      ind.style.color = 'var(--warning)';
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        if (AppState.settings.autosave) {
+          persistActiveDoc();
+        }
+      }, 450);
+    }
+
+    async function persistActiveDoc() {
+      const doc = getActiveDoc();
+      if (!doc) return;
+      // Sync DOM back to state
+      document.querySelectorAll('.a4-page').forEach((pageEl, idx) => {
+        if (!doc.pages[idx]) return;
+        const flow = pageEl.querySelector('.flow-editor');
+        if (flow) doc.pages[idx].html = flow.innerHTML;
+        const hl = pageEl.querySelector('.hf-header-left');
+        const hr = pageEl.querySelector('.hf-header-right');
+        const fl = pageEl.querySelector('.hf-footer-left');
+        if (hl) doc.pages[idx].headerLeft = hl.innerText;
+        if (hr) doc.pages[idx].headerRight = hr.innerText;
+        if (fl) doc.pages[idx].footerLeft = fl.innerText;
+      });
+      doc.updatedAt = Date.now();
+      await dbPut('documents', doc);
+      const ind = document.getElementById('autosave-indicator');
+      ind.textContent = '✓ Auto-Saved';
+      ind.style.color = 'var(--success)';
+    }
+
+    async function manualSaveDoc() {
+      const doc = getActiveDoc();
+      if (!doc) return;
+      doc.status = 'saved';
+      document.getElementById('editor-doc-status').value = 'saved';
+      await persistActiveDoc();
+      showToast('ডকুমেন্ট সফলভাবে সংরক্ষিত হয়েছে!');
+    }
+
+    function updateDocMeta() {
+      const doc = getActiveDoc();
+      if (!doc) return;
+      doc.title = document.getElementById('editor-doc-title').value.trim() || 'Untitled Document';
+      doc.status = document.getElementById('editor-doc-status').value;
+      scheduleAutoSave();
+    }
+
+    function renderA4Pages() {
+      const doc = getActiveDoc();
+      if (!doc) return;
+      const wrapper = document.getElementById('a4-scale-wrapper');
+      wrapper.innerHTML = '';
+
+      doc.pages.forEach((page, pIdx) => {
+        const pageDiv = document.createElement('div');
+        pageDiv.className = 'a4-page' + (doc.orientation === 'landscape' ? ' landscape' : '');
+        pageDiv.style.backgroundColor = doc.bgColor || '#ffffff';
+        pageDiv.dataset.pageIdx = pIdx;
+        pageDiv.onclick = () => { AppState.activePageIdx = pIdx; };
+
+        // Header
+        const header = document.createElement('div');
+        header.className = 'page-header-zone';
+        header.innerHTML = `
+          <div class="hf-editable hf-header-left" contenteditable="true" data-placeholder="Header Left..." oninput="scheduleAutoSave()">${escapeHtml(page.headerLeft || '')}</div>
+          <div class="hf-editable hf-header-right" contenteditable="true" data-placeholder="Header Right..." oninput="scheduleAutoSave()">${escapeHtml(page.headerRight || '')}</div>
+        `;
+        pageDiv.appendChild(header);
+
+        // Body
+        const body = document.createElement('div');
+        body.className = 'page-body-zone';
+        body.style.padding = doc.margin || '32px 56px';
+
+        const flow = document.createElement('div');
+        flow.className = 'flow-editor';
+        flow.contentEditable = 'true';
+        flow.dataset.placeholder = 'এখানে আপনার লেখা লিখুন...';
+        flow.innerHTML = page.html || '';
+        flow.oninput = () => {
+          AppState.activePageIdx = pIdx;
+          scheduleAutoSave();
+        };
+        flow.onfocus = () => { AppState.activePageIdx = pIdx; };
+        body.appendChild(flow);
+
+        // Floating Layers (Text Boxes & Images)
+        (page.layers || []).forEach(layer => {
+          body.appendChild(createLayerElement(layer, pIdx));
+        });
+
+        pageDiv.appendChild(body);
+
+        // Footer
+        const footer = document.createElement('div');
+        footer.className = 'page-footer-zone';
+        footer.innerHTML = `
+          <div class="hf-editable hf-footer-left" contenteditable="true" data-placeholder="Footer..." oninput="scheduleAutoSave()">${escapeHtml(page.footerLeft || '')}</div>
+          <div>${doc.showPageNum ? `Page ${pIdx + 1} of ${doc.pages.length}` : ''}</div>
+        `;
+        pageDiv.appendChild(footer);
+
+        wrapper.appendChild(pageDiv);
+      });
+    }
+
+    /* ==================== FREE-POSITION TEXT BOX & IMAGE LAYERS ==================== */
+    function setEditorMode(mode) {
+      AppState.editorMode = mode;
+      document.getElementById('mode-text-btn').classList.toggle('active', mode === 'text');
+      document.getElementById('mode-free-btn').classList.toggle('active', mode === 'free');
+      document.querySelectorAll('.flow-editor').forEach(f => {
+        f.style.pointerEvents = mode === 'free' ? 'none' : 'auto';
+      });
+      showToast(mode === 'free' ? 'Free Box & Image Mode চালু (ড্র্যাগ ও রিসাইজ করুন)' : 'Text Writing Mode চালু');
+    }
+
+    function addFreeTextBox() {
+      const doc = getActiveDoc();
+      if (!doc) return;
+      const page = doc.pages[AppState.activePageIdx] || doc.pages[0];
+      const layer = {
+        id: 'lyr_' + Date.now(),
+        type: 'text',
+        x: 70 + (page.layers.length * 18) % 160,
+        y: 90 + (page.layers.length * 18) % 200,
+        w: 240,
+        h: 110,
+        rot: 0,
+        z: (page.layers.length + 10),
+        bg: '#ffffff',
+        border: '#1d4ed8',
+        html: '<b>Text Box</b><br>ডাবল-ক্লিক করে লিখুন এবং মাউস/আঙুল দিয়ে সরান।'
+      };
+      page.layers.push(layer);
+      AppState.selectedLayerIds.clear();
+      AppState.selectedLayerIds.add(layer.id);
+      renderA4Pages();
+      scheduleAutoSave();
+    }
+
+    function handleImageUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const doc = getActiveDoc();
+      if (!doc) return;
+      const page = doc.pages[AppState.activePageIdx] || doc.pages[0];
+
+      files.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const ratio = img.height / img.width;
+            const w = Math.min(280, img.width);
+            const h = Math.round(w * ratio);
+            const layer = {
+              id: 'img_' + Date.now() + '_' + idx,
+              type: 'image',
+              x: 80 + idx * 25,
+              y: 120 + idx * 25,
+              w: w,
+              h: h,
+              rot: 0,
+              z: page.layers.length + 10,
+              bg: 'transparent',
+              border: 'transparent',
+              src: ev.target.result,
+              caption: ''
+            };
+            page.layers.push(layer);
+            AppState.selectedLayerIds.clear();
+            AppState.selectedLayerIds.add(layer.id);
+            renderA4Pages();
+            scheduleAutoSave();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+    }
+
+    function createLayerElement(layer, pIdx) {
+      const el = document.createElement('div');
+      el.className = 'floating-item' + (AppState.selectedLayerIds.has(layer.id) ? ' selected' : '');
+      el.dataset.layerId = layer.id;
+      el.style.left = layer.x + 'px';
+      el.style.top = layer.y + 'px';
+      el.style.width = layer.w + 'px';
+      el.style.height = layer.h + 'px';
+      el.style.zIndex = layer.z || 10;
+      el.style.transform = `rotate(${layer.rot || 0}deg)`;
+      el.style.backgroundColor = layer.bg || 'transparent';
+      el.style.border = layer.border && layer.border !== 'transparent' ? `2px solid ${layer.border}` : '1.5px solid transparent';
+
+      if (layer.type === 'text') {
+        const inner = document.createElement('div');
+        inner.className = 'float-textbox-content';
+        inner.innerHTML = layer.html || '';
+        el.appendChild(inner);
+
+        el.ondblclick = (ev) => {
+          ev.stopPropagation();
+          el.classList.add('editing-text');
+          inner.contentEditable = 'true';
+          inner.focus();
+        };
+        inner.onblur = () => {
+          el.classList.remove('editing-text');
+          inner.contentEditable = 'false';
+          layer.html = inner.innerHTML;
+          scheduleAutoSave();
+        };
+        inner.oninput = () => {
+          layer.html = inner.innerHTML;
+          scheduleAutoSave();
+        };
+      } else if (layer.type === 'image') {
+        const wrap = document.createElement('div');
+        wrap.className = 'float-image-wrap';
+        const img = document.createElement('img');
+        img.src = layer.src;
+        wrap.appendChild(img);
+
+        const cap = document.createElement('div');
+        cap.className = 'float-image-caption';
+        cap.contentEditable = 'true';
+        cap.textContent = layer.caption || '';
+        cap.oninput = () => { layer.caption = cap.textContent; scheduleAutoSave(); };
+        wrap.appendChild(cap);
+        el.appendChild(wrap);
+      }
+
+      // Resize & Rotate Handles
+      const rHandle = document.createElement('div');
+      rHandle.className = 'resize-handle';
+      el.appendChild(rHandle);
+
+      const rotHandle = document.createElement('div');
+      rotHandle.className = 'rotate-handle';
+      rotHandle.title = 'Rotate';
+      el.appendChild(rotHandle);
+
+      // Pointer Drag, Resize & Rotate Logic (Mouse + Touch)
+      el.addEventListener('pointerdown', (ev) => {
+        if (el.classList.contains('editing-text')) return;
+        ev.stopPropagation();
+
+        if (!ev.shiftKey && !AppState.selectedLayerIds.has(layer.id)) {
+          AppState.selectedLayerIds.clear();
+        }
+        AppState.selectedLayerIds.add(layer.id);
+        document.querySelectorAll('.floating-item').forEach(item => {
+          item.classList.toggle('selected', AppState.selectedLayerIds.has(item.dataset.layerId));
+        });
+
+        const startX = ev.clientX;
+        const startY = ev.clientY;
+        const origX = layer.x;
+        const origY = layer.y;
+        const origW = layer.w;
+        const origH = layer.h;
+        const isResize = ev.target === rHandle;
+        const isRotate = ev.target === rotHandle;
+
+        const rect = el.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        function onMove(moveEv) {
+          const dx = (moveEv.clientX - startX) / AppState.zoom;
+          const dy = (moveEv.clientY - startY) / AppState.zoom;
+
+          if (isResize) {
+            layer.w = Math.max(60, Math.round(origW + dx));
+            layer.h = Math.max(40, Math.round(origH + dy));
+            el.style.width = layer.w + 'px';
+            el.style.height = layer.h + 'px';
+          } else if (isRotate) {
+            const angle = Math.atan2(moveEv.clientY - centerY, moveEv.clientX - centerX) * (180 / Math.PI) + 90;
+            layer.rot = Math.round(angle);
+            el.style.transform = `rotate(${layer.rot}deg)`;
+          } else {
+            layer.x = Math.round(origX + dx);
+            layer.y = Math.round(origY + dy);
+            el.style.left = layer.x + 'px';
+            el.style.top = layer.y + 'px';
+          }
+        }
+
+        function onUp() {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          scheduleAutoSave();
+        }
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+
+      return el;
+    }
+
+    function deselectAllLayers(ev) {
+      if (ev.target.id === 'a4-workspace' || ev.target.classList.contains('flow-editor')) {
+        AppState.selectedLayerIds.clear();
+        document.querySelectorAll('.floating-item').forEach(i => i.classList.remove('selected'));
+      }
+    }
+
+    function getSelectedLayers() {
+      const doc = getActiveDoc();
+      if (!doc) return [];
+      const found = [];
+      doc.pages.forEach(p => {
+        (p.layers || []).forEach(l => {
+          if (AppState.selectedLayerIds.has(l.id)) found.push({ page: p, layer: l });
+        });
+      });
+      return found;
+    }
+
+    function styleSelectedLayer(prop, val) {
+      const items = getSelectedLayers();
+      if (!items.length) { showToast('প্রথমে কোনো Text Box বা Image নির্বাচন করুন'); return; }
+      items.forEach(({ layer }) => {
+        if (prop === 'bg') layer.bg = val;
+        if (prop === 'border') layer.border = val;
+      });
+      renderA4Pages();
+      scheduleAutoSave();
+    }
+
+    function layerOrder(dir) {
+      const items = getSelectedLayers();
+      if (!items.length) return;
+      items.forEach(({ layer }) => {
+        layer.z = dir === 'front' ? (layer.z || 10) + 5 : Math.max(1, (layer.z || 10) - 5);
+      });
+      renderA4Pages();
+      scheduleAutoSave();
+    }
+
+    function deleteSelectedLayers() {
+      const doc = getActiveDoc();
+      if (!doc || !AppState.selectedLayerIds.size) { showToast('মুছে ফেলার জন্য আইটেম সিলেক্ট করুন'); return; }
+      doc.pages.forEach(p => {
+        p.layers = (p.layers || []).filter(l => !AppState.selectedLayerIds.has(l.id));
+      });
+      AppState.selectedLayerIds.clear();
+      renderA4Pages();
+      scheduleAutoSave();
+      showToast('নির্বাচিত আইটেম মুছে ফেলা হয়েছে');
+    }
+
+    /* ==================== IMAGE CROPPER ==================== */
+    let cropTargetLayer = null;
+    let cropSourceImg = null;
+
+    function openCropModal() {
+      const items = getSelectedLayers().filter(x => x.layer.type === 'image');
+      if (!items.length) { showToast('Crop করার জন্য একটি ছবি সিলেক্ট করুন'); return; }
+      cropTargetLayer = items[0].layer;
+      document.getElementById('crop-x').value = 0;
+      document.getElementById('crop-y').value = 0;
+
+      cropSourceImg = new Image();
+      cropSourceImg.onload = () => {
+        openModal('crop-modal');
+        previewCrop();
+      };
+      cropSourceImg.src = cropTargetLayer.src;
+    }
+
+    function previewCrop() {
+      if (!cropSourceImg) return;
+      const canvas = document.getElementById('crop-canvas');
+      const ctx = canvas.getContext('2d');
+      const cx = parseInt(document.getElementById('crop-x').value, 10) / 100;
+      const cy = parseInt(document.getElementById('crop-y').value, 10) / 100;
+
+      const sx = cropSourceImg.width * cx;
+      const sy = cropSourceImg.height * cy;
+      const sw = cropSourceImg.width * (1 - 2 * cx);
+      const sh = cropSourceImg.height * (1 - 2 * cy);
+
+      canvas.width = sw;
+      canvas.height = sh;
+      ctx.clearRect(0, 0, sw, sh);
+      ctx.drawImage(cropSourceImg, sx, sy, sw, sh, 0, 0, sw, sh);
+    }
+
+    function applyCrop() {
+      if (!cropTargetLayer) return;
+      const canvas = document.getElementById('crop-canvas');
+      cropTargetLayer.src = canvas.toDataURL('image/png');
+      closeModal('crop-modal');
+      renderA4Pages();
+      scheduleAutoSave();
+      showToast('ছবি সফলভাবে Crop করা হয়েছে');
+    }
+
+    /* ==================== RICH TEXT COMMANDS ==================== */
+    function execCmd(cmd, val = null) {
+      document.execCommand(cmd, false, val);
+      scheduleAutoSave();
+    }
+
+    function applyFontFamily(font) {
+      execCmd('fontName', font);
+    }
+
+    function applyFontSize(px) {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+        const span = document.createElement('span');
+        span.style.fontSize = px;
+        try {
+          sel.getRangeAt(0).surroundContents(span);
+        } catch {
+          execCmd('fontSize', '4');
+        }
+      } else {
+        document.querySelectorAll('.flow-editor').forEach(f => f.style.fontSize = px);
+      }
+      scheduleAutoSave();
+    }
+
+    function applyTextColor(hex) { execCmd('foreColor', hex); }
+    function applyBgColor(hex) { execCmd('hiliteColor', hex); }
+    function applyBlockFormat(tag) { execCmd('formatBlock', tag); }
+
+    function applyLineSpacing(val) {
+      document.querySelectorAll('.flow-editor').forEach(f => f.style.lineHeight = val);
+      scheduleAutoSave();
+    }
+
+    function applyParaSpacing(val) {
+      document.querySelectorAll('.flow-editor p').forEach(p => p.style.marginBottom = val);
+      scheduleAutoSave();
+    }
+
+    async function clipboardAction(type) {
+      try {
+        if (type === 'copy') document.execCommand('copy');
+        if (type === 'cut') document.execCommand('cut');
+        if (type === 'paste') {
+          const text = await navigator.clipboard.readText();
+          document.execCommand('insertText', false, text);
+        }
+        scheduleAutoSave();
+      } catch {
+        showToast('কীবোর্ড শর্টকাট (Ctrl+C / Ctrl+V) ব্যবহার করুন');
+      }
+    }
+
+    function toggleFindBar() {
+      document.getElementById('find-bar').classList.toggle('open');
+    }
+
+    function findAndReplace(all) {
+      const findVal = document.getElementById('find-text').value;
+      const repVal = document.getElementById('replace-text').value;
+      if (!findVal) return;
+
+      document.querySelectorAll('.flow-editor').forEach(flow => {
+        if (all) {
+          flow.innerHTML = flow.innerHTML.split(findVal).join(escapeHtml(repVal));
+        } else {
+          flow.innerHTML = flow.innerHTML.replace(findVal, escapeHtml(repVal));
+        }
+      });
+      scheduleAutoSave();
+      showToast('Find & Replace সম্পন্ন হয়েছে');
+    }
+
+    function toggleMoreTools() {
+      document.getElementById('mobile-more-tools').classList.toggle('open');
+    }
+
+    /* ==================== MULTI-PAGE & ZOOM ==================== */
+    function addPage() {
+      const doc = getActiveDoc();
+      if (!doc) return;
+      doc.pages.push({
+        id: 'pg_' + Date.now(),
+        headerLeft: doc.pages[0]?.headerLeft || '',
+        headerRight: doc.pages[0]?.headerRight || '',
+        footerLeft: doc.pages[0]?.footerLeft || '',
+        html: '<p></p>',
+        layers: []
+      });
+      AppState.activePageIdx = doc.pages.length - 1;
+      renderA4Pages();
+      scheduleAutoSave();
+      showToast(`নতুন A4 পৃষ্ঠা যুক্ত হয়েছে (মোট ${doc.pages.length} পৃষ্ঠা)`);
+    }
+
+    function insertPageBreak() {
+      execCmd('insertHTML', '<div class="page-break-marker">--- Page Break ---</div><p><br></p>');
+    }
+
+    function deleteCurrentPage() {
+      const doc = getActiveDoc();
+      if (!doc || doc.pages.length <= 1) {
+        showToast('অন্তত একটি পৃষ্ঠা থাকতে হবে');
+        return;
+      }
+      if (!confirm('আপনি কি এই পৃষ্ঠাটি মুছে ফেলতে চান?')) return;
+      doc.pages.splice(AppState.activePageIdx, 1);
+      AppState.activePageIdx = Math.max(0, AppState.activePageIdx - 1);
+      renderA4Pages();
+      scheduleAutoSave();
+    }
+
+    function adjustZoom(delta) {
+      AppState.zoom = Math.min(1.5, Math.max(0.4, +(AppState.zoom + delta).toFixed(2)));
+      applyZoom();
+    }
+
+    function fitA4ScaleToViewport() {
+      const ws = document.getElementById('a4-workspace');
+      const doc = getActiveDoc();
+      if (!ws || !doc) return;
+      const pageW = doc.orientation === 'landscape' ? 1123 : 794;
+      const avail = ws.clientWidth - 32;
+      AppState.zoom = avail < pageW ? +(avail / pageW).toFixed(2) : 1;
+      applyZoom();
+    }
+
+    function applyZoom() {
+      const wrap = document.getElementById('a4-scale-wrapper');
+      wrap.style.transform = `scale(${AppState.zoom})`;
+      document.getElementById('zoom-label').textContent = Math.round(AppState.zoom * 100) + '%';
+    }
+
+    /* ==================== PAGE SETUP, PRINT & JPG/PNG EXPORT ==================== */
+    function openPageSetupModal() {
+      const doc = getActiveDoc();
+      if (!doc) return;
+      document.getElementById('ps-orientation').value = doc.orientation;
+      document.getElementById('ps-margin').value = doc.margin;
+      document.getElementById('ps-bgcolor').value = doc.bgColor;
+      document.getElementById('ps-pagenum').checked = doc.showPageNum;
+      openModal('pagesetup-modal');
+    }
+
+    function applyPageSetup() {
+      const doc = getActiveDoc();
+      if (!doc) return;
+      doc.orientation = document.getElementById('ps-orientation').value;
+      doc.margin = document.getElementById('ps-margin').value;
+      doc.bgColor = document.getElementById('ps-bgcolor').value;
+      doc.showPageNum = document.getElementById('ps-pagenum').checked;
+      closeModal('pagesetup-modal');
+      renderA4Pages();
+      fitA4ScaleToViewport();
+      scheduleAutoSave();
+    }
+
+    function openPrintModal() {
+      openModal('print-modal');
+    }
+
+    function executeA4Print() {
+      const mode = document.getElementById('print-range-mode').value;
+      const pages = document.querySelectorAll('.a4-page');
+      pages.forEach(p => p.classList.remove('print-excluded'));
+
+      if (mode === 'custom') {
+        const nums = document.getElementById('print-custom-pages').value
+          .split(',').map(n => parseInt(n.trim(), 10) - 1).filter(n => !isNaN(n));
+        if (nums.length) {
+          pages.forEach((p, idx) => {
+            if (!nums.includes(idx)) p.classList.add('print-excluded');
+          });
+        }
+      }
+      closeModal('print-modal');
+      setTimeout(() => {
+        window.print();
+        pages.forEach(p => p.classList.remove('print-excluded'));
+      }, 200);
+    }
+
+    function openExportModal() {
+      const doc = getActiveDoc();
+      if (!doc) return;
+      document.getElementById('export-filename').value = doc.title.replace(/[^a-zA-Z0-9\u0980-\u09FF_-]/g, '_');
+      openModal('export-modal');
+    }
+
+    async function exportPagesAsImages() {
+      const doc = getActiveDoc();
+      if (!doc) return;
+      await persistActiveDoc();
+      const baseName = document.getElementById('export-filename').value.trim() || 'Smart-Document';
+      const mime = document.getElementById('export-format').value;
+      const ext = mime === 'image/png' ? 'png' : 'jpg';
+
+      const w = doc.orientation === 'landscape' ? 1123 : 794;
+      const h = doc.orientation === 'landscape' ? 794 : 1123;
+      const scale = 2; // High DPI 2x
+
+      for (let i = 0; i < doc.pages.length; i++) {
+        const page = doc.pages[i];
+        const canvas = document.createElement('canvas');
+        canvas.width = w * scale;
+        canvas.height = h * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        // Background
+        ctx.fillStyle = doc.bgColor || '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        // Header & Footer
+        ctx.fillStyle = '#64748b';
+        ctx.font = '13px sans-serif';
+        ctx.fillText(page.headerLeft || '', 48, 28);
+        ctx.textAlign = 'right';
+        ctx.fillText(page.headerRight || '', w - 48, 28);
+        ctx.textAlign = 'left';
+        ctx.fillText(page.footerLeft || '', 48, h - 20);
+        if (doc.showPageNum) {
+          ctx.textAlign = 'right';
+          ctx.fillText(`Page ${i + 1} of ${doc.pages.length}`, w - 48, h - 20);
+          ctx.textAlign = 'left';
+        }
+
+        // Flow Text Rendering
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '16px Hind Siliguri, Noto Sans Bengali, sans-serif';
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = page.html || '';
+        const lines = (tempDiv.innerText || '').split('\n');
+        let curY = 72;
+        const maxTextW = w - 112;
+
+        lines.forEach(rawLine => {
+          const words = rawLine.split(' ');
+          let line = '';
+          words.forEach(word => {
+            const test = line + word + ' ';
+            if (ctx.measureText(test).width > maxTextW && line !== '') {
+              ctx.fillText(line, 56, curY);
+              line = word + ' ';
+              curY += 26;
+            } else {
+              line = test;
+            }
+          });
+          ctx.fillText(line, 56, curY);
+          curY += 26;
+        });
+
+        // Floating Layers (Text Boxes & Images)
+        const sortedLayers = [...(page.layers || [])].sort((a, b) => (a.z || 10) - (b.z || 10));
+        for (const lyr of sortedLayers) {
+          ctx.save();
+          const lx = lyr.x + 56;
+          const ly = lyr.y + 36;
+          ctx.translate(lx + lyr.w / 2, ly + lyr.h / 2);
+          ctx.rotate((lyr.rot || 0) * Math.PI / 180);
+          ctx.translate(-lyr.w / 2, -lyr.h / 2);
+
+          if (lyr.bg && lyr.bg !== 'transparent') {
+            ctx.fillStyle = lyr.bg;
+            ctx.fillRect(0, 0, lyr.w, lyr.h);
+          }
+          if (lyr.border && lyr.border !== 'transparent') {
+            ctx.strokeStyle = lyr.border;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(0, 0, lyr.w, lyr.h);
+          }
+
+          if (lyr.type === 'text') {
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '15px Hind Siliguri, sans-serif';
+            const tDiv = document.createElement('div');
+            tDiv.innerHTML = lyr.html || '';
+            const tLines = (tDiv.innerText || '').split('\n');
+            tLines.forEach((tl, idx) => ctx.fillText(tl, 10, 24 + idx * 22, lyr.w - 20));
+          } else if (lyr.type === 'image' && lyr.src) {
+            await new Promise(res => {
+              const im = new Image();
+              im.onload = () => {
+                ctx.drawImage(im, 0, 0, lyr.w, lyr.h);
+                res();
+              };
+              im.onerror = () => res();
+              im.src = lyr.src;
+            });
+            if (lyr.caption) {
+              ctx.fillStyle = '#334155';
+              ctx.font = '12px sans-serif';
+              ctx.fillText(lyr.caption, 6, lyr.h + 15);
+            }
+          }
+          ctx.restore();
+        }
+
+        const dataUrl = canvas.toDataURL(mime, 0.95);
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `${baseName}_Page_${i + 1}.${ext}`;
+        a.click();
+      }
+
+      closeModal('export-modal');
+      showToast(`${doc.pages.length}টি পৃষ্ঠা ${ext.toUpperCase()} হিসেবে ডাউনলোড হয়েছে!`);
+    }
+
+    /* ==================== NOTES SYSTEM ==================== */
+    function openNoteModal(noteId = null) {
+      AppState.tempNoteImg = '';
+      document.getElementById('note-img-preview').style.display = 'none';
+      if (noteId) {
+        const n = AppState.notes.find(x => x.id === noteId);
+        if (!n) return;
+        document.getElementById('note-modal-title').textContent = 'নোট সম্পাদনা করুন';
+        document.getElementById('note-edit-id').value = n.id;
+        document.getElementById('note-title-inp').value = n.title;
+        document.getElementById('note-body-inp').value = n.body;
+        if (n.image) {
+          AppState.tempNoteImg = n.image;
+          const prev = document.getElementById('note-img-preview');
+          prev.src = n.image;
+          prev.style.display = 'block';
+        }
+      } else {
+        document.getElementById('note-modal-title').textContent = 'নতুন নোট লিখুন';
+        document.getElementById('note-edit-id').value = '';
+        document.getElementById('note-title-inp').value = '';
+        document.getElementById('note-body-inp').value = '';
+      }
+      openModal('note-modal');
+    }
+
+    function handleNoteImage(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        AppState.tempNoteImg = ev.target.result;
+        const prev = document.getElementById('note-img-preview');
+        prev.src = ev.target.result;
+        prev.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveNote() {
+      const id = document.getElementById('note-edit-id').value;
+      const title = document.getElementById('note-title-inp').value.trim() || 'Untitled Note';
+      const body = document.getElementById('note-body-inp').value.trim();
+      if (!body && !AppState.tempNoteImg) { showToast('নোটের বিবরণ লিখুন'); return; }
+
+      if (id) {
+        const n = AppState.notes.find(x => x.id === id);
+        if (n) {
+          n.title = title;
+          n.body = body;
+          n.image = AppState.tempNoteImg;
+          n.updatedAt = Date.now();
+          await dbPut('notes', n);
+        }
+      } else {
+        const note = {
+          id: 'note_' + Date.now(),
+          title,
+          body,
+          image: AppState.tempNoteImg,
+          pinned: false,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        AppState.notes.unshift(note);
+        await dbPut('notes', note);
+      }
+
+      closeModal('note-modal');
+      renderNotes();
+      refreshDashboard();
+      showToast('নোট সংরক্ষিত হয়েছে!');
+    }
+
+    function renderNotes() {
+      const q = (document.getElementById('note-search-input').value || '').toLowerCase();
+      const sort = document.getElementById('note-sort-select').value;
+      const grid = document.getElementById('notes-grid');
+
+      const list = AppState.notes
+        .filter(n => n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q))
+        .sort((a, b) => {
+          if ((b.pinned ? 1 : 0) !== (a.pinned ? 1 : 0)) return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+          return sort === 'newest' ? b.updatedAt - a.updatedAt : a.updatedAt - b.updatedAt;
+        });
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="panel-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);">কোনো নোট পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(n => `
+        <div class="note-card ${n.pinned ? 'pinned' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${n.pinned ? '📌 ' : ''}${escapeHtml(n.title)}</strong>
+            <button class="btn-ghost btn-sm" onclick="togglePinNote('${n.id}')" title="Pin/Unpin">${n.pinned ? 'Unpin' : 'Pin'}</button>
+          </div>
+          ${n.image ? `<img src="${n.image}" class="note-thumb" />` : ''}
+          <p style="font-size:0.9rem;color:var(--text-muted);white-space:pre-wrap;flex:1;">${escapeHtml(n.body)}</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border-light);padding-top:8px;font-size:0.78rem;color:var(--text-muted);">
+            <span>${new Date(n.updatedAt).toLocaleDateString('bn-BD')}</span>
+            <div style="display:flex;gap:4px;">
+              <button class="btn-primary btn-sm" onclick="convertNoteToDoc('${n.id}')" title="Convert to A4 Doc">📄 To Doc</button>
+              <button class="btn-secondary btn-sm" onclick="openNoteModal('${n.id}')">Edit</button>
+              <button class="btn-ghost btn-sm" style="color:var(--danger);" onclick="moveNoteToTrash('${n.id}')">🗑️</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function togglePinNote(id) {
+      const n = AppState.notes.find(x => x.id === id);
+      if (!n) return;
+      n.pinned = !n.pinned;
+      await dbPut('notes', n);
+      renderNotes();
+    }
+
+    function convertNoteToDoc(id) {
+      const n = AppState.notes.find(x => x.id === id);
+      if (!n) return;
+      const html = `<h2>${escapeHtml(n.title)}</h2><p>${escapeHtml(n.body).replace(/\n/g, '<br>')}</p>`;
+      createNewDocument('portrait', html, n.title);
+      if (n.image) {
+        const doc = getActiveDoc();
+        doc.pages[0].layers.push({
+          id: 'img_' + Date.now(),
+          type: 'image',
+          x: 80,
+          y: 220,
+          w: 260,
+          h: 180,
+          rot: 0,
+          z: 10,
+          src: n.image,
+          caption: n.title
+        });
+        renderA4Pages();
+        persistActiveDoc();
+      }
+      showToast('নোট থেকে নতুন A4 ডকুমেন্ট তৈরি হয়েছে!');
+    }
+
+    /* ==================== EMERGENCY NOTICES ==================== */
+    function openNoticeModal(id = null) {
+      if (id) {
+        const n = AppState.notices.find(x => x.id === id);
+        if (!n) return;
+        document.getElementById('notice-edit-id').value = n.id;
+        document.getElementById('notice-text-inp').value = n.text;
+        document.getElementById('notice-color-inp').value = n.color || 'red';
+      } else {
+        document.getElementById('notice-edit-id').value = '';
+        document.getElementById('notice-text-inp').value = '';
+        document.getElementById('notice-color-inp').value = 'red';
+      }
+      openModal('notice-modal');
+    }
+
+    async function saveNotice() {
+      const id = document.getElementById('notice-edit-id').value;
+      const text = document.getElementById('notice-text-inp').value.trim();
+      const color = document.getElementById('notice-color-inp').value;
+      if (!text) return;
+
+      if (id) {
+        const n = AppState.notices.find(x => x.id === id);
+        if (n) { n.text = text; n.color = color; await dbPut('notices', n); }
+      } else {
+        const notice = { id: 'ntc_' + Date.now(), text, color, pinned: true, hidden: false };
+        AppState.notices.unshift(notice);
+        await dbPut('notices', notice);
+      }
+      closeModal('notice-modal');
+      renderDashboardNotices();
+      renderSettingsNotices();
+      showToast('জরুরি নোটিশ সংরক্ষিত হয়েছে');
+    }
+
+    function renderSettingsNotices() {
+      const list = document.getElementById('settings-notices-list');
+      if (!AppState.notices.length) {
+        list.innerHTML = '<p style="font-size:0.88rem;color:var(--text-muted);">কোনো নোটিশ যোগ করা হয়নি।</p>';
+        return;
+      }
+      list.innerHTML = AppState.notices.map(n => `
+        <div class="setting-row">
+          <div>
+            <strong>${n.pinned ? '📌 ' : ''}${escapeHtml(n.text)}</strong>
+            <div style="font-size:0.78rem;color:var(--text-muted);">Color: ${n.color} • ${n.hidden ? 'Hidden' : 'Visible'}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-secondary btn-sm" onclick="toggleNoticePin('${n.id}')">${n.pinned ? 'Unpin' : 'Pin'}</button>
+            <button class="btn-secondary btn-sm" onclick="toggleNoticeHide('${n.id}')">${n.hidden ? 'Show' : 'Hide'}</button>
+            <button class="btn-secondary btn-sm" onclick="openNoticeModal('${n.id}')">Edit</button>
+            <button class="btn-ghost btn-sm" style="color:var(--danger);" onclick="deleteNotice('${n.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function toggleNoticePin(id) {
+      const n = AppState.notices.find(x => x.id === id);
+      if (!n) return;
+      n.pinned = !n.pinned;
+      await dbPut('notices', n);
+      renderDashboardNotices();
+      renderSettingsNotices();
+    }
+
+    async function toggleNoticeHide(id) {
+      const n = AppState.notices.find(x => x.id === id);
+      if (!n) return;
+      n.hidden = !n.hidden;
+      await dbPut('notices', n);
+      renderDashboardNotices();
+      renderSettingsNotices();
+    }
+
+    async function deleteNotice(id) {
+      if (!confirm('নোটিশটি মুছে ফেলতে চান?')) return;
+      AppState.notices = AppState.notices.filter(x => x.id !== id);
+      await dbDelete('notices', id);
+      renderDashboardNotices();
+      renderSettingsNotices();
+    }
+
+    /* ==================== TRASH, BACKUP & DANGER ZONE ==================== */
+    async function moveDocToTrash(id) {
+      if (!confirm('ডকুমেন্টটি Trash-এ পাঠাতে চান?')) return;
+      const idx = AppState.documents.findIndex(d => d.id === id);
+      if (idx < 0) return;
+      const [doc] = AppState.documents.splice(idx, 1);
+      const item = { id: doc.id, itemType: 'doc', deletedAt: Date.now(), data: doc };
+      AppState.trash.unshift(item);
+      await dbDelete('documents', id);
+      await dbPut('trash', item);
+      refreshDashboard();
+      showToast('ডকুমেন্ট Trash-এ পাঠানো হয়েছে');
+    }
+
+    async function moveNoteToTrash(id) {
+      if (!confirm('নোটটি Trash-এ পাঠাতে চান?')) return;
+      const idx = AppState.notes.findIndex(n => n.id === id);
+      if (idx < 0) return;
+      const [note] = AppState.notes.splice(idx, 1);
+      const item = { id: note.id, itemType: 'note', deletedAt: Date.now(), data: note };
+      AppState.trash.unshift(item);
+      await dbDelete('notes', id);
+      await dbPut('trash', item);
+      renderNotes();
+      refreshDashboard();
+      showToast('নোট Trash-এ পাঠানো হয়েছে');
+    }
+
+    function renderTrash() {
+      const grid = document.getElementById('trash-grid');
+      if (!AppState.trash.length) {
+        grid.innerHTML = '<div class="panel-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);">Trash খালি আছে।</div>';
+        return;
+      }
+      grid.innerHTML = AppState.trash.map(t => `
+        <div class="doc-card">
+          <div>
+            <span class="doc-badge badge-draft">${t.itemType === 'doc' ? 'Document' : 'Note'}</span>
+            <h4 style="margin-top:8px;">${escapeHtml(t.data.title)}</h4>
+            <p style="font-size:0.8rem;color:var(--text-muted);">Deleted: ${new Date(t.deletedAt).toLocaleString('bn-BD')}</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-primary btn-sm" onclick="restoreFromTrash('${t.id}')">♻️ Restore</button>
+            <button class="btn-danger btn-sm" onclick="deletePermanent('${t.id}')">Delete Forever</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function restoreFromTrash(id) {
+      const idx = AppState.trash.findIndex(t => t.id === id);
+      if (idx < 0) return;
+      const [item] = AppState.trash.splice(idx, 1);
+      await dbDelete('trash', id);
+      if (item.itemType === 'doc') {
+        AppState.documents.unshift(item.data);
+        await dbPut('documents', item.data);
+      } else {
+        AppState.notes.unshift(item.data);
+        await dbPut('notes', item.data);
+      }
+      renderTrash();
+      refreshDashboard();
+      showToast('সফলভাবে পুনরুদ্ধার (Restore) করা হয়েছে!');
+    }
+
+    async function deletePermanent(id) {
+      if (!confirm('স্থায়ীভাবে মুছে ফেললে আর ফেরত পাওয়া যাবে না। নিশ্চিত?')) return;
+      AppState.trash = AppState.trash.filter(t => t.id !== id);
+      await dbDelete('trash', id);
+      renderTrash();
+      refreshDashboard();
+    }
+
+    async function emptyTrash() {
+      if (!confirm('Trash-এর সব কিছু স্থায়ীভাবে মুছে ফেলবেন?')) return;
+      AppState.trash = [];
+      await dbClear('trash');
+      renderTrash();
+      refreshDashboard();
+    }
+
+    function exportFullBackup() {
+      const payload = {
+        app: 'Smart Writing Studio',
+        exportedAt: new Date().toISOString(),
+        documents: AppState.documents,
+        notes: AppState.notes,
+        notices: AppState.notices,
+        settings: AppState.settings
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `SmartWritingStudio_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      showToast('সম্পূর্ণ JSON ব্যাকআপ ডাউনলোড হয়েছে!');
+    }
+
+    function importFullBackup(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!data.documents || !data.notes) throw new Error('Invalid backup');
+          if (!confirm('বর্তমান ডেটার সাথে ব্যাকআপ রিস্টোর করতে চান?')) return;
+
+          for (const d of data.documents) { await dbPut('documents', d); }
+          for (const n of data.notes) { await dbPut('notes', n); }
+          for (const nt of (data.notices || [])) { await dbPut('notices', nt); }
+          if (data.settings) {
+            AppState.settings = { ...AppState.settings, ...data.settings };
+            await dbPut('meta', { id: 'app_settings', ...AppState.settings });
+          }
+          await loadAllFromStorage();
+          refreshDashboard();
+          showToast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
+        } catch {
+          alert('সঠিক JSON ব্যাকআপ ফাইল নির্বাচন করুন।');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function dangerClearDocs() {
+      if (!confirm('সতর্কতা! Backup ছাড়া সব ডকুমেন্ট মুছে ফেললে আর ফিরে পাবেন না। নিশ্চিত?')) return;
+      AppState.documents = [];
+      await dbClear('documents');
+      refreshDashboard();
+      showToast('সকল ডকুমেন্ট মুছে ফেলা হয়েছে');
+    }
+
+    async function dangerClearNotes() {
+      if (!confirm('সতর্কতা! সব নোট মুছে ফেলতে চান?')) return;
+      AppState.notes = [];
+      await dbClear('notes');
+      refreshDashboard();
+      showToast('সব নোট মুছে ফেলা হয়েছে');
+    }
+
+    async function dangerFactoryReset() {
+      if (!confirm('চরম সতর্কতা: পুরো অ্যাপ্লিকেশন Reset করলে সকল ডকুমেন্ট, ছবি, নোট ও সেটিংস মুছে যাবে! আপনি কি নিশ্চিত?')) return;
+      await dbClear('documents');
+      await dbClear('notes');
+      await dbClear('notices');
+      await dbClear('trash');
+      await dbClear('meta');
+      localStorage.clear();
+      location.reload();
+    }
+
+    /* ==================== REPORTS & STORAGE QUOTA ==================== */
+    async function updateStorageStats() {
+      const bytes = new Blob([JSON.stringify({
+        d: AppState.documents,
+        n: AppState.notes,
+        t: AppState.trash
+      })]).size;
+      const kb = (bytes / 1024).toFixed(1);
+      const label = bytes > 1024 * 1024 ? (bytes / (1024 * 1024)).toFixed(2) + ' MB' : kb + ' KB';
+      document.getElementById('stat-storage').textContent = label;
+      const repSize = document.getElementById('rep-size');
+      if (repSize) repSize.textContent = label;
+
+      if (navigator.storage && navigator.storage.estimate) {
+        const est = await navigator.storage.estimate();
+        const usedMB = ((est.usage || bytes) / (1024 * 1024)).toFixed(2);
+        const quotaMB = ((est.quota || 500 * 1024 * 1024) / (1024 * 1024)).toFixed(0);
+        const pct = Math.min(100, Math.max(2, ((est.usage || bytes) / (est.quota || 1)) * 100));
+        const bar = document.getElementById('storage-fill-bar');
+        const txt = document.getElementById('storage-detail-text');
+        const warn = document.getElementById('storage-warning-msg');
+        if (bar) bar.style.width = pct.toFixed(1) + '%';
+        if (txt) txt.textContent = `ব্যবহৃত: ${usedMB} MB / মোট অনুমোদিত কোটা: ${quotaMB} MB`;
+        if (warn) warn.style.display = pct > 80 ? 'block' : 'none';
+      }
+    }
+
+    function renderReports() {
+      document.getElementById('rep-docs').textContent = AppState.documents.length;
+      document.getElementById('rep-notes').textContent = AppState.notes.length;
+      let imgCount = 0;
+      AppState.documents.forEach(d => d.pages.forEach(p => {
+        imgCount += (p.layers || []).filter(l => l.type === 'image').length;
+      }));
+      AppState.notes.forEach(n => { if (n.image) imgCount++; });
+      document.getElementById('rep-images').textContent = imgCount;
+      updateStorageStats();
+
+      const list = document.getElementById('report-recent-list');
+      list.innerHTML = AppState.documents.slice(0, 8).map(d => `
+        <div class="setting-row">
+          <div><strong>${escapeHtml(d.title)}</strong> (${d.pages.length} পৃষ্ঠা)</div>
+          <div style="font-size:0.82rem;color:var(--text-muted);">
+            তৈরি: ${new Date(d.createdAt).toLocaleDateString('bn-BD')} | আপডেট: ${new Date(d.updatedAt).toLocaleString('bn-BD')}
+          </div>
+        </div>
+      `).join('') || '<p style="color:var(--text-muted);">কোনো ডকুমেন্ট নেই।</p>';
+    }
+
+    /* ==================== PROFILE ==================== */
+    function loadProfileUI() {
+      const p = AppState.settings.profile;
+      document.getElementById('prof-name').value = p.name || 'Salman Farshi';
+      document.getElementById('prof-email').value = p.email || '';
+      document.getElementById('prof-bio').value = p.bio || '';
+      document.getElementById('sidebar-name').textContent = p.name || 'Salman Farshi';
+
+      const initials = (p.name || 'SF').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      ['sidebar-avatar', 'profile-avatar-preview'].forEach(elId => {
+        const el = document.getElementById(elId);
+        el.innerHTML = p.avatar ? `<img src="${p.avatar}" alt="Avatar" />` : initials;
+      });
+    }
+
+    function uploadProfilePhoto(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        AppState.settings.profile.avatar = ev.target.result;
+        loadProfileUI();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveProfile() {
+      AppState.settings.profile.name = document.getElementById('prof-name').value.trim() || 'Salman Farshi';
+      AppState.settings.profile.email = document.getElementById('prof-email').value.trim();
+      AppState.settings.profile.bio = document.getElementById('prof-bio').value.trim();
+      await dbPut('meta', { id: 'app_settings', ...AppState.settings });
+      loadProfileUI();
+      refreshDashboard();
+      showToast('প্রোফাইল সংরক্ষিত হয়েছে!');
+    }
+
+    /* ==================== OFFLINE PWA MANIFEST & SERVICE WORKER ==================== */
+    function setupOfflinePWA() {
+      try {
+        const manifest = {
+          name: 'Smart Writing Studio',
+          short_name: 'WritingStudio',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#f1f5f9',
+          theme_color: '#1d4ed8',
+          description: 'Write, Design, Save & Print Offline A4 Document Editor'
+        };
+        const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(mBlob);
+        document.head.appendChild(link);
+
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+          const swCode = `
+            const CACHE = 'sws-offline-v1';
+            self.addEventListener('install', e => {
+              e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
+              self.skipWaiting();
+            });
+            self.addEventListener('fetch', e => {
+              e.respondWith(
+                caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+                  const copy = res.clone();
+                  caches.open(CACHE).then(c => c.put(e.request, copy));
+                  return res;
+                }).catch(() => caches.match('./')))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch {}
+    }
+
+    /* ==================== UTILITIES & INIT ==================== */
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function stripHtml(html) {
+      const div = document.createElement('div');
+      div.innerHTML = html || '';
+      return div.textContent || div.innerText || '';
+    }
+
+    async function loadAllFromStorage() {
+      AppState.documents = await dbGetAll('documents');
+      AppState.notes = await dbGetAll('notes');
+      AppState.notices = await dbGetAll('notices');
+      AppState.trash = await dbGetAll('trash');
+      const metaList = await dbGetAll('meta');
+      const savedSet = metaList.find(m => m.id === 'app_settings');
+      if (savedSet) {
+        AppState.settings = { ...AppState.settings, ...savedSet };
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('view-editor').classList.contains('active')) {
+        fitA4ScaleToViewport();
+      }
+    });
+
+    (async function initApp() {
+      hydrateIcons();
+      await openDB();
+      await loadAllFromStorage();
+
+      // Apply loaded settings
+      document.documentElement.setAttribute('data-theme', AppState.settings.theme);
+      document.getElementById('set-theme').value = AppState.settings.theme;
+      document.getElementById('set-lang').value = AppState.settings.lang;
+      document.getElementById('set-autosave').value = String(AppState.settings.autosave);
+      document.getElementById('set-font').value = AppState.settings.defaultFont;
+      document.getElementById('set-fontsize').value = AppState.settings.defaultFontSize;
+      document.getElementById('set-orientation').value = AppState.settings.defaultOrientation;
+
+      applyTranslations();
+      loadProfileUI();
+      updateClock();
+      setInterval(updateClock, 1000);
+      refreshDashboard();
+      setupOfflinePWA();
+    })();
+  </script>
+</body>
+</html>
